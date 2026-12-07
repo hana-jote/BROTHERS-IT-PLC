@@ -49,5 +49,5 @@ export async function applyAsOrganizer(
   }
 
   await setSessionCookie(token)
-  redirect('/organizers?applied=1')
+  redirect('/organizer/dashboard')
 }

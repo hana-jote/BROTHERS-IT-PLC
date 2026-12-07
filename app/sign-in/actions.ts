@@ -17,7 +17,8 @@ function signInErrorMessage(status: number): string {
 export async function signIn(_previousState: SignInState, formData: FormData): Promise<SignInState> {
   const email = String(formData.get('email') ?? '').trim()
   const password = String(formData.get('password') ?? '')
-  const nextPath = safeNextPath(formData.get('next'))
+  const requestedNext = String(formData.get('next') ?? '')
+  const nextPath = safeNextPath(requestedNext)
 
   if (!email || !password) {
     return { error: 'Enter your email and password.' }
@@ -35,7 +36,12 @@ export async function signIn(_previousState: SignInState, formData: FormData): P
     return { error: signInErrorMessage(result.status) }
   }
 
+  const user = (result.body as { user?: { role?: unknown } } | null)?.user
   await setSessionCookie(token)
+
+  if (user?.role === 'organizer' && (!requestedNext || nextPath === '/')) {
+    redirect('/organizer/dashboard')
+  }
 
   redirect(nextPath)
 }
